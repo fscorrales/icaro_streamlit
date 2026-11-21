@@ -9,13 +9,13 @@ __all__ = [
 
 import time
 from datetime import date, datetime
-from typing import Callable
+from typing import Any, Callable
 
 import pandas as pd
 import streamlit as st
 
 import src.utils.exceptions as ex
-from src.components import button_cancel, button_robot, button_submit
+from src.components import button_cancel, button_robot, button_skip, button_submit
 from src.constants import Endpoints
 from src.services import (
     delete_request,
@@ -1293,10 +1293,20 @@ def request_siif_credentials_modal(
     automation_callback: Callable[[str, str, str], None],
     key: str = "",
     downloaded_info: str = "-",
+    skip_callback: Callable[[], Any] | None = None,
 ):
     """
     Modal reutilizable para solicitar credenciales del SIIF.
     automation_callback recibe (username, password, key).
+
+    El botón "Omitir" saltea la descarga de reportes sin requerir
+    credenciales:
+
+    - Con ``skip_callback``: se ejecuta ese callback (p.ej. recalcular el
+      cruce con los datos ya presentes en la API) y luego se refresca la
+      vista mediante el flag ``{key}_automation_success``.
+    - Sin ``skip_callback``: solo se refresca la vista con los datos ya
+      cargados.
     """
     st.write("Ingrese sus credenciales de SIIF para iniciar la descarga.")
     username = st.text_input("Usuario")
@@ -1304,14 +1314,51 @@ def request_siif_credentials_modal(
     st.write("**Reportes ha descargar:** " + downloaded_info)
 
     with st.container(
-        horizontal=True, border=False, horizontal_alignment="center", gap="large"
+        horizontal=True, border=False, horizontal_alignment="center", gap="medium"
     ):
         if button_cancel("Cancelar", type="secondary", key=f"{key}_btn_cancel"):
             st.rerun()  # Cierra el modal de forma segura
 
+        if button_skip(
+            "Omitir",
+            key=f"{key}_btn_skip",
+            help=(
+                "Saltea la descarga de reportes. Si hay un callback "
+                "configurado, recalcula con los datos ya cargados; "
+                "sino, solo actualiza la vista."
+            ),
+        ):
+            if skip_callback is None:
+                # Sin callback: no se ejecuta ninguna automatización,
+                # solo se refresca la vista con los datos ya cargados
+                st.session_state[f"{key}_automation_success"] = True
+                st.rerun()
+            else:
+                try:
+                    with st.spinner(
+                        "Omitiendo descargas... "
+                        "Recalculando con los datos ya cargados..."
+                    ):
+                        skip_callback()
+
+                    st.success("Proceso finalizado sin descargar reportes.")
+                    st.session_state[f"{key}_automation_success"] = True
+                    time.sleep(1)
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"❌ Error al omitir la descarga: {e}")
+                    st.session_state[f"{key}_automation_success"] = False
+
         if button_robot("Ejecutar", key=f"{key}_btn_robot"):
             if not username or not password:
                 st.error("Debe ingresar usuario y contraseña.")
+                return
+
+            if automation_callback is None:
+                st.error(
+                    "No hay ninguna automatización configurada para este reporte. "
+                    "Utilice 'Omitir' para continuar sin descargar."
+                )
                 return
 
             try:

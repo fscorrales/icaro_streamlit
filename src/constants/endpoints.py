@@ -29,3 +29,6 @@ class Endpoints(str, Enum):
     ICARO_INFORME_CONTABLE = "/icaro/informeContable"
     ICARO_RESUMEN_REND_OBRAS = "/icaro/resumenRendObras"
     CONTROL_ICARO = "/control/controlIcaro"
+    CONTROL_ICARO_ANUAL = "/control/controlIcaro/anual"
+    CONTROL_ICARO_COMPROBANTES = "/control/controlIcaro/comprobantes"
+    CONTROL_ICARO_PA6 = "/control/controlIcaro/pa6"

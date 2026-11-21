@@ -6,7 +6,7 @@ __all__ = [
 ]
 
 import time
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 import pandas as pd
 import streamlit as st
@@ -23,6 +23,7 @@ from src.components import (
     text_input_advance_filter,
 )
 from src.services import (
+    export_to_sheet,
     fetch_excel_stream,
     has_role,
     post_request,
@@ -275,10 +276,15 @@ def report_template_with_filters(
     allow_extra_options: bool = False,
     has_advanced_filter: bool = True,
     max_selections: Optional[int] = None,
+    export_mode: Literal["excel", "sheet"] = "excel",
 ):
     """
     Vista reutilizable.
     filters_config: Lista de dicts con ['label', 'options', 'key', 'default']
+    export_mode: "excel" (default) guarda el binario del endpoint y ofrece
+        el botón "📥 GUARDAR EXCEL"; "sheet" solo dispara la subida a
+        Google Sheet (el endpoint responde JSON, no archivo): nunca
+        muestra el botón de descarga y confirma vía ``st.toast``.
     """
     st.markdown(f"# {title}")
     st.write(description)
@@ -313,6 +319,25 @@ def report_template_with_filters(
             except Exception as e:
                 st.error(f"Error al exportar: {e}")
 
+    def export_sheet() -> None:
+        """Sube a Google Sheet: el endpoint responde JSON, no binario."""
+        if not all(s[1] is not None for s in selections):
+            return
+        try:
+            with st.spinner("Exportando a Google Sheet..."):
+                export_to_sheet(
+                    endpoint + "/export"
+                    if export_endpoint is None
+                    else export_endpoint,
+                    params_preparation(selections, filtro_avanzado),
+                )
+            # Solo toast (efímero y sin espacio en el layout): un
+            # st.success inline desplazaría hacia abajo la fila de
+            # filtros y la tabla de resultados.
+            st.toast("📊 Datos exportados a la Google Sheet.", icon="✅")
+        except Exception as e:
+            st.error(f"Error al exportar: {e}")
+
     # 1. Renderizar Filtros
     # --- Filtros (Estado local del componente) ---
     with st.container(horizontal=True, vertical_alignment="bottom"):
@@ -340,8 +365,12 @@ def report_template_with_filters(
                     update_func()
 
         if has_export:
-            # Aquí podrías integrar tu logic de exportación
-            if f"temp_file_{key}" not in st.session_state:
+            if export_mode == "sheet":
+                # Nunca escribe temp_file_{key}: jamás se ofrece "GUARDAR EXCEL"
+                if button_export("Exportar a GS", key=f"button_export_{key}"):
+                    export_sheet()
+            elif f"temp_file_{key}" not in st.session_state:
+                # Aquí podrías integrar tu logic de exportación
                 if button_export("Exportar a Excel y GS", key=f"button_export_{key}"):
                     download_file()
             else:
