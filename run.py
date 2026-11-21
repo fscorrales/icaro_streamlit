@@ -9,7 +9,7 @@
 # aunque para usar Pywinauto, el ejecutable clásico de PyInstaller sigue siendo el estándar.
 
 # Ejemplo básico para generar el ejecutable
-# poetry run pyinstaller --onefile --additional-hooks-dir=. --collect-all streamlit --copy-metadata streamlit --add-data "app.py;." --add-data "src;src" run.py
+# poetry run pyinstaller --onefile --additional-hooks-dir=. --collect-all streamlit --copy-metadata streamlit --add-data "app.py;." --add-data "src;src" --add-data ".streamlit;.streamlit" --add-data "static;static" run.py
 
 # Tip para "Antigravity": Como vas a usar Pywinauto y Playwright, recordá que PyInstaller
 # a veces no incluye los binarios de los navegadores automáticamente. Si el ejecutable final
@@ -54,13 +54,14 @@ def get_resource_path(relative_path):
 
 
 def run_streamlit_app():
-    # --- TRUCO PARA EL CONFIG.TOML ---
-    # Si detectamos que estamos en el entorno compilado de PyInstaller,
-    # forzamos a Streamlit a leer la carpeta de configuración interna.
-    if hasattr(sys, "_MEIPASS"):
-        prod_config_dir = get_resource_path(".streamlit")
-        os.environ["STREAMLIT_CONFIG_DIR"] = prod_config_dir
-    # ----------------------------------
+    # --- CONFIG.TOML EN EL EJECUTABLE ---
+    # Streamlit NO tiene una variable "STREAMLIT_CONFIG_DIR" (antes se seteaba acá
+    # y Streamlit la ignoraba silenciosamente). En el ejecutable compilado,
+    # .streamlit/config.toml se encuentra automáticamente porque vive junto al
+    # script principal (app.py dentro de _MEIPASS, empaquetado por compile.py) y
+    # el CLI de Streamlit lo resuelve (config script-level, máxima precedencia)
+    # antes de parsear la configuración.
+    # ------------------------------------
     # Buscamos app.py dentro de la carpeta temporal del ejecutable
     app_path = get_resource_path("app.py")
 

@@ -9,6 +9,7 @@ ENTRY_POINT = "run.py"  # El script lanzador
 STREAMLIT_APP = "app.py"  # Tu app principal
 SRC_DIR = "src"  # Carpeta con tu lógica y .env
 STREAMLIT_CONFIG = ".streamlit"
+STATIC_DIR = "static"  # Fuentes self-hosted del tema (static/fonts/*.woff2)
 ICON_FILE = "wings_logo.ico"  # El archivo de icono de la app
 
 # HIDDEN_IMPORTS = [
@@ -45,6 +46,7 @@ def build():
         f"--add-data={STREAMLIT_APP}{os.pathsep}.",
         f"--add-data={SRC_DIR}{os.pathsep}{SRC_DIR}",
         f"--add-data={STREAMLIT_CONFIG}{os.pathsep}.streamlit",
+        f"--add-data={STATIC_DIR}{os.pathsep}static",
         f"--add-data=pyproject.toml{os.pathsep}.",
         f"--icon={ICON_FILE}",
     ]

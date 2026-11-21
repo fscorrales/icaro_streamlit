@@ -14,8 +14,9 @@ showWidgetBorder = true
 showSidebarBorder = true
 baseRadius = "6px"
 buttonRadius = "6px"
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+# Fuentes self-hosted: familias declaradas en [[theme.fontFaces]] (sin Google Fonts, offline)
+font = "Inter"
+codeFont = "JetBrains Mono"
 codeFontSize = "0.85rem"
 codeTextColor = "#1F2328"
 baseFontSize = 14
@@ -37,3 +38,48 @@ backgroundColor = "#f6f8fa"
 secondaryBackgroundColor = "#eaeef2"
 codeBackgroundColor = "#eaeef2"
 borderColor = "#d0d7de"
+
+# --- Fuentes self-hosted (sin dependencia de Google Fonts) ---
+# Servidas desde static/fonts/ por Streamlit (server.enableStaticServing) en el
+# endpoint /app/static/. compile.py empaqueta la carpeta static/ para el .exe.
+# Subset "latin" (cubre español). Licencias: Inter y JetBrains Mono — SIL OFL 1.1.
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-400-normal.woff2"
+weight = "400"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-500-normal.woff2"
+weight = "500"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-600-normal.woff2"
+weight = "600"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-700-normal.woff2"
+weight = "700"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/fonts/jetbrains-mono-latin-400-normal.woff2"
+weight = "400"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/fonts/jetbrains-mono-latin-500-normal.woff2"
+weight = "500"
+style = "normal"
+
+# Habilita el servicio de la carpeta static/ (junto a app.py)
+# https://docs.streamlit.io/develop/concepts/configuration/serving-static-files
+[server]
+enableStaticServing = true
